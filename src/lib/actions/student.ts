@@ -39,5 +39,7 @@ export async function submitReflection(formData: FormData) {
   }
 
   revalidatePath("/student");
+  revalidatePath("/student/course");
   revalidatePath(`/tutor/students/${enrollmentId}`);
+  revalidatePath("/tutor");
 }

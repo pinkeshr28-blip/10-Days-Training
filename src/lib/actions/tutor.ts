@@ -31,7 +31,9 @@ export async function submitDayFeedback(formData: FormData) {
   });
 
   revalidatePath(`/tutor/students/${enrollmentId}`);
+  revalidatePath("/tutor");
   revalidatePath("/student");
+  revalidatePath("/student/course");
 }
 
 export async function submitOverallFeedback(formData: FormData) {
@@ -73,5 +75,6 @@ export async function submitOverallFeedback(formData: FormData) {
   );
 
   revalidatePath(`/tutor/students/${enrollmentId}`);
+  revalidatePath("/tutor");
   revalidatePath("/admin");
 }

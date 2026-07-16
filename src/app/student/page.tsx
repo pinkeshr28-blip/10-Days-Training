@@ -1,40 +1,25 @@
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
-import { DayCard } from "@/components/student/DayCard";
-import { prisma } from "@/lib/prisma";
+import { HeroBanner } from "@/components/ui/HeroBanner";
+import { StatCard } from "@/components/ui/StatCard";
+import { DonutChart } from "@/components/ui/DonutChart";
 import { requireUser } from "@/lib/auth";
+import { getStudentEnrollment } from "@/lib/queries/student";
+import { studentNavLinks } from "@/lib/studentNav";
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "2-digit",
+  month: "short",
+});
 
 export default async function StudentDashboardPage() {
   const currentUser = await requireUser("STUDENT");
-
-  const enrollment = await prisma.enrollment.findFirst({
-    where: { studentId: currentUser.id },
-    orderBy: { createdAt: "desc" },
-    include: {
-      student: true,
-      tutor: true,
-      cohort: {
-        include: {
-          courseTemplate: { include: { dayTemplates: { orderBy: { dayNumber: "asc" } } } },
-          courseDays: { orderBy: { dayNumber: "asc" } },
-        },
-      },
-      dayAssignments: true,
-      dailyReflections: true,
-      tutorDayFeedback: { include: { author: true } },
-      overallFeedback: true,
-    },
-  });
+  const enrollment = await getStudentEnrollment(currentUser.id);
 
   if (!enrollment) {
     return (
-      <AppShell
-        roleLabel="Student"
-        userName={currentUser.name}
-        navLinks={[
-          { href: "/student", label: "My training", active: true },
-          { href: "/student/checklist", label: "Skills checklist" },
-        ]}
-      >
+      <AppShell roleLabel="Student" userName={currentUser.name} navLinks={studentNavLinks("/student")}>
         <p className="text-sage-grey">
           You&apos;re not enrolled in a cohort yet — ask your admin to enrol you.
         </p>
@@ -42,100 +27,103 @@ export default async function StudentDashboardPage() {
     );
   }
 
-  const now = new Date();
   const { cohort } = enrollment;
+  const totalDays = cohort.courseTemplate.dayTemplates.length;
+  const submitted = enrollment.dailyReflections.length;
+  const tutorComments = enrollment.tutorDayFeedback.length;
+  const overallStatus = enrollment.overallFeedback?.releasedToStudent
+    ? "Released"
+    : enrollment.overallFeedback
+      ? "Pending"
+      : "Not yet";
+
+  const nextTemplate = cohort.courseTemplate.dayTemplates.find(
+    (t) => !enrollment.dailyReflections.some((r) => r.dayNumber === t.dayNumber)
+  );
+  const nextCourseDay = nextTemplate
+    ? cohort.courseDays.find((d) => d.dayNumber === nextTemplate.dayNumber)
+    : null;
+  const nextAssignment = nextTemplate
+    ? enrollment.dayAssignments.find((a) => a.dayNumber === nextTemplate.dayNumber)
+    : null;
 
   return (
-    <AppShell
-      roleLabel="Student"
-      userName={currentUser.name}
-      navLinks={[
-        { href: "/student", label: "My training", active: true },
-        { href: "/student/checklist", label: "Skills checklist" },
-      ]}
-    >
-      <div className="mb-10">
-        <p className="font-mono text-xs uppercase tracking-wider text-sage-grey mb-1">
-          {enrollment.student.name}
-        </p>
-        <h1 className="font-display text-3xl text-ink">{cohort.courseTemplate.name}</h1>
-        <p className="text-sage-grey mt-1">
-          {cohort.name}
-          {enrollment.tutor ? ` · Tutor: ${enrollment.tutor.name}` : ""}
-        </p>
+    <AppShell roleLabel="Student" userName={currentUser.name} navLinks={studentNavLinks("/student")}>
+      <HeroBanner
+        eyebrow="Student dashboard"
+        heading={`Welcome, ${enrollment.student.name}`}
+        subtitle={`${cohort.courseTemplate.name} · ${enrollment.status.replace("_", " ").toLowerCase()}`}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <StatCard value={`${submitted}/${totalDays}`} label="Days submitted" />
+        <StatCard value={tutorComments} label="Tutor comments received" />
+        <StatCard value={overallStatus} label="Overall feedback" />
       </div>
 
-      <div className="space-y-5">
-        {cohort.courseTemplate.dayTemplates.map((template) => {
-          const courseDay = cohort.courseDays.find((d) => d.dayNumber === template.dayNumber);
-          const assignment = enrollment.dayAssignments.find(
-            (a) => a.dayNumber === template.dayNumber
-          );
-          const reflection = enrollment.dailyReflections.find(
-            (r) => r.dayNumber === template.dayNumber
-          );
-          const feedback = enrollment.tutorDayFeedback.find(
-            (f) => f.dayNumber === template.dayNumber
-          );
-
-          let status: "past" | "today" | "future" = "future";
-          if (courseDay) {
-            const dayDate = new Date(courseDay.date);
-            const sameDay = dayDate.toDateString() === now.toDateString();
-            status = sameDay ? "today" : dayDate < now ? "past" : "future";
-          }
-
-          return (
-            <DayCard
-              key={template.dayNumber}
-              enrollmentId={enrollment.id}
-              dayNumber={template.dayNumber}
-              category={template.category}
-              title={courseDay?.topicOverride || template.title}
-              summary={template.summary}
-              skillsTaught={template.skillsTaught}
-              date={courseDay ? new Date(courseDay.date) : null}
-              surgeryNumber={assignment?.surgeryNumber ?? null}
-              pairedWithName={assignment?.pairedWithName ?? null}
-              reflection={reflection ?? null}
-              tutorFeedback={
-                feedback ? { comment: feedback.comment, authorName: feedback.author.name } : null
-              }
-              status={status}
-            />
-          );
-        })}
-      </div>
-
-      <section className="mt-10 border border-line rounded-sm p-6">
-        <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey mb-2">
-          Overall feedback
-        </p>
-        {enrollment.overallFeedback?.releasedToStudent ? (
-          <div className="space-y-3 text-sm">
-            <p>
-              <span className="font-mono text-xs uppercase text-sage-grey">Strengths — </span>
-              {enrollment.overallFeedback.strengths}
-            </p>
-            <p>
-              <span className="font-mono text-xs uppercase text-sage-grey">
-                Areas to work on —{" "}
-              </span>
-              {enrollment.overallFeedback.weaknesses}
-            </p>
-            <p>
-              <span className="font-mono text-xs uppercase text-sage-grey">
-                Suited to —{" "}
-              </span>
-              {enrollment.overallFeedback.suitableRoles}
-            </p>
-          </div>
-        ) : (
-          <p className="text-sm text-sage-grey italic">
-            Your tutor&apos;s overall feedback isn&apos;t released yet.
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="border border-line bg-paper-warm rounded-lg card-accent p-6">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey mb-1">
+            Your progress
           </p>
-        )}
-      </section>
+          <h2 className="font-display text-xl text-ink mb-4">Course completion</h2>
+          <div className="flex items-center gap-6 flex-wrap">
+            <DonutChart
+              segments={[
+                { value: submitted, color: "var(--tooth-amber)" },
+                { value: totalDays - submitted, color: "var(--line)" },
+              ]}
+              centerBig={`${Math.round((submitted / totalDays) * 100)}%`}
+              centerSmall="Complete"
+            />
+            <div className="flex flex-col gap-2 text-sm font-mono">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-sm bg-tooth-amber inline-block" />
+                Submitted <span className="ml-auto text-ink">{submitted}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-sm bg-line inline-block" />
+                Remaining <span className="ml-auto text-ink">{totalDays - submitted}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="border border-line bg-paper-warm rounded-lg card-accent p-6">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey mb-1">
+            Up next
+          </p>
+          {nextTemplate ? (
+            <>
+              <h2 className="font-display text-xl text-ink mb-3">
+                Day {nextTemplate.dayNumber}: {nextCourseDay?.topicOverride || nextTemplate.title}
+              </h2>
+              <div className="font-mono text-xs text-ink space-y-1 mb-3">
+                <p>
+                  <span className="text-sage-grey">Date — </span>
+                  {nextCourseDay ? dateFormatter.format(new Date(nextCourseDay.date)) : "Not yet set"}
+                </p>
+                <p>
+                  <span className="text-sage-grey">Surgery — </span>
+                  {nextAssignment?.surgeryNumber ?? "Not yet assigned"}
+                </p>
+                <p>
+                  <span className="text-sage-grey">Paired with — </span>
+                  {nextAssignment?.pairedWithName ?? "Not yet assigned"}
+                </p>
+              </div>
+              <Link href="/student/course" className="btn-primary inline-block rounded-sm px-4 py-2 text-sm">
+                Go to My course
+              </Link>
+            </>
+          ) : (
+            <p className="text-sm text-sage-grey">
+              All days submitted — check the Feedback tab to see if your overall review is
+              ready.
+            </p>
+          )}
+        </section>
+      </div>
     </AppShell>
   );
 }

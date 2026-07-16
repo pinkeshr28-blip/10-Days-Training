@@ -3,6 +3,7 @@ import { MarkToggle } from "@/components/checklist/MarkToggle";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { submitChecklist } from "@/lib/actions/checklist";
+import { studentNavLinks } from "@/lib/studentNav";
 
 type SnapshotRow = {
   label: string;
@@ -31,10 +32,7 @@ export default async function StudentChecklistPage() {
       <AppShell
         roleLabel="Student"
         userName={currentUser.name}
-        navLinks={[
-          { href: "/student", label: "My training" },
-          { href: "/student/checklist", label: "Skills checklist", active: true },
-        ]}
+        navLinks={studentNavLinks("/student/checklist")}
       >
         <p className="text-sage-grey">You&apos;re not enrolled in a cohort yet.</p>
       </AppShell>
@@ -52,10 +50,7 @@ export default async function StudentChecklistPage() {
     <AppShell
       roleLabel="Student"
       userName={currentUser.name}
-      navLinks={[
-        { href: "/student", label: "My training" },
-        { href: "/student/checklist", label: "Skills checklist", active: true },
-      ]}
+      navLinks={studentNavLinks("/student/checklist")}
     >
       <div className="mb-8">
         <p className="font-mono text-xs uppercase tracking-wider text-sage-grey mb-1">

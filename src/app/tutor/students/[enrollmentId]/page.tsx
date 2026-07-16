@@ -43,7 +43,10 @@ export default async function TutorStudentDetailPage({
     <AppShell
       roleLabel="Tutor"
       userName={currentUser.name}
-      navLinks={[{ href: "/tutor", label: "My students", active: true }]}
+      navLinks={[
+        { href: "/tutor", label: "Dashboard" },
+        { href: "/tutor/students", label: "My students", active: true },
+      ]}
     >
       <div className="mb-8">
         <p className="font-mono text-xs uppercase tracking-wider text-sage-grey mb-1">

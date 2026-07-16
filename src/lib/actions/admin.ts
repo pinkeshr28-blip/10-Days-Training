@@ -37,6 +37,7 @@ export async function toggleFeedbackRelease(formData: FormData) {
 
   revalidatePath("/admin/feedback");
   revalidatePath("/student");
+  revalidatePath("/student/feedback");
 }
 
 export async function createCohort(formData: FormData) {
