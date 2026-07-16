@@ -1,0 +1,245 @@
+// Prisma schema for Sage Academy — 10-Day Intensive Dental Nurse Training Program platform
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  TUTOR
+  STUDENT
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum EnrollmentStatus {
+  ENROLLED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ChecklistMark {
+  COMPETENT
+  TRAINING_NEEDED
+}
+
+// ---------- Identity & Auth ----------
+
+model User {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  role      Role
+  status    UserStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+
+  invitesSent        Invite[]           @relation("InvitedBy")
+  studentEnrollments Enrollment[]       @relation("StudentEnrollments")
+  tutorEnrollments   Enrollment[]       @relation("TutorEnrollments")
+  tutorDayFeedback   TutorDayFeedback[] @relation("TutorDayFeedbackAuthor")
+  overallFeedback    OverallFeedback[]  @relation("OverallFeedbackAuthor")
+}
+
+model Invite {
+  id          String    @id @default(cuid())
+  name        String
+  email       String
+  role        Role
+  token       String    @unique
+  invitedBy   User      @relation("InvitedBy", fields: [invitedById], references: [id])
+  invitedById String
+  cohortId    String? // for STUDENT invites: cohort to enroll into on acceptance
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email])
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  email      String
+  code       String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email])
+}
+
+// ---------- Course template (seedable, admin-editable) ----------
+
+model CourseTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  feeGBP      Int      @default(799)
+  createdAt   DateTime @default(now())
+
+  dayTemplates DayTemplate[]
+  cohorts      Cohort[]
+}
+
+model DayTemplate {
+  id               String         @id @default(cuid())
+  courseTemplate   CourseTemplate @relation(fields: [courseTemplateId], references: [id], onDelete: Cascade)
+  courseTemplateId String
+  dayNumber        Int
+  category         String // shared group label, e.g. "Shadowing & Hands-on Assistance" for days 4-6
+  title            String // distinct per-day title
+  summary          String
+  morningFocus     String?
+  afternoonFocus   String?
+  skillsTaught     String[] // bullet list of skills/topics covered that day
+
+  @@unique([courseTemplateId, dayNumber])
+}
+
+// ---------- Cohort & enrollment ----------
+
+model Cohort {
+  id               String         @id @default(cuid())
+  name             String
+  courseTemplate   CourseTemplate @relation(fields: [courseTemplateId], references: [id])
+  courseTemplateId String
+  startDate        DateTime
+  createdAt        DateTime       @default(now())
+
+  courseDays  CourseDay[]
+  enrollments Enrollment[]
+}
+
+model CourseDay {
+  id            String   @id @default(cuid())
+  cohort        Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  cohortId      String
+  dayNumber     Int
+  date          DateTime
+  topicOverride String?
+
+  @@unique([cohortId, dayNumber])
+}
+
+model Enrollment {
+  id        String           @id @default(cuid())
+  student   User             @relation("StudentEnrollments", fields: [studentId], references: [id])
+  studentId String
+  cohort    Cohort           @relation(fields: [cohortId], references: [id])
+  cohortId  String
+  tutor     User?            @relation("TutorEnrollments", fields: [tutorId], references: [id])
+  tutorId   String?
+  status    EnrollmentStatus @default(ENROLLED)
+  createdAt DateTime         @default(now())
+
+  dayAssignments      DayAssignment[]
+  dailyReflections    DailyReflection[]
+  tutorDayFeedback    TutorDayFeedback[]
+  overallFeedback     OverallFeedback?
+  checklistSubmission SkillsChecklistSubmission?
+
+  @@unique([studentId, cohortId])
+}
+
+model DayAssignment {
+  id             String     @id @default(cuid())
+  enrollment     Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  enrollmentId   String
+  dayNumber      Int
+  surgeryNumber  String?
+  pairedWithName String?
+
+  @@unique([enrollmentId, dayNumber])
+}
+
+// ---------- Daily reflection & feedback loop ----------
+
+model DailyReflection {
+  id            String     @id @default(cuid())
+  enrollment    Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  enrollmentId  String
+  dayNumber     Int
+  learned       String
+  wantToImprove String
+  submittedAt   DateTime   @default(now())
+
+  @@unique([enrollmentId, dayNumber])
+}
+
+model TutorDayFeedback {
+  id           String     @id @default(cuid())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  dayNumber    Int
+  comment      String
+  author       User       @relation("TutorDayFeedbackAuthor", fields: [authorId], references: [id])
+  authorId     String
+  submittedAt  DateTime   @default(now())
+
+  @@unique([enrollmentId, dayNumber])
+}
+
+model OverallFeedback {
+  id                String     @id @default(cuid())
+  enrollment        Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  enrollmentId      String     @unique
+  strengths         String
+  weaknesses        String
+  suitableRoles     String
+  submittedBy       User       @relation("OverallFeedbackAuthor", fields: [submittedById], references: [id])
+  submittedById     String
+  submittedAt       DateTime   @default(now())
+  releasedToStudent Boolean    @default(false)
+  releasedAt        DateTime?
+}
+
+// ---------- Skills checklist (admin-editable template, per-cohort snapshot) ----------
+
+model SkillsChecklistTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  sections ChecklistSection[]
+}
+
+model ChecklistSection {
+  id         String                  @id @default(cuid())
+  template   SkillsChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  templateId String
+  title      String
+  order      Int
+
+  rows ChecklistRow[]
+}
+
+model ChecklistRow {
+  id                String           @id @default(cuid())
+  section           ChecklistSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  sectionId         String
+  label             String
+  allowsCustomLabel Boolean          @default(false) // for "Other: ____" rows
+  order             Int
+}
+
+model SkillsChecklistSubmission {
+  id           String     @id @default(cuid())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  enrollmentId String     @unique
+  templateId   String
+  // Frozen copy of sections/rows plus the student's marks, so later template
+  // edits never retroactively change an already-submitted checklist.
+  snapshot     Json
+  focusAreas   String?
+  submittedAt  DateTime?
+  createdAt    DateTime   @default(now())
+}
