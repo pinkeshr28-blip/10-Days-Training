@@ -47,7 +47,7 @@ export function AcceptInviteForm({ token, email }: { token: string; email: strin
         <button
           onClick={handleSendCode}
           disabled={pending}
-          className="w-full border border-ink rounded-sm px-4 py-2 hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+          className="w-full btn-primary rounded-sm px-4 py-2"
         >
           {pending ? "Sending…" : "Send verification code"}
         </button>
@@ -80,7 +80,7 @@ export function AcceptInviteForm({ token, email }: { token: string; email: strin
       <button
         type="submit"
         disabled={pending}
-        className="w-full border border-ink rounded-sm px-4 py-2 hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+        className="w-full btn-primary rounded-sm px-4 py-2"
       >
         {pending ? "Verifying…" : "Verify & activate account"}
       </button>

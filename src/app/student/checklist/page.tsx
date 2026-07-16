@@ -141,7 +141,7 @@ export default async function StudentChecklistPage() {
 
           <button
             type="submit"
-            className="border border-ink rounded-sm px-4 py-2 hover:bg-ink hover:text-paper transition-colors"
+            className="btn-primary rounded-sm px-4 py-2"
           >
             {enrollment.checklistSubmission?.submittedAt ? "Update checklist" : "Submit checklist"}
           </button>

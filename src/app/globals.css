@@ -1,23 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #ffffff;
+  --paper: #fdf9f0;
+  --paper-warm: #faf1dd;
   --ink: #3a3b32;
   --sage-grey: #7a7b6d;
   --tooth-amber: #edb662;
-  --line: #e4e2d8;
+  --tooth-amber-deep: #dc9a3a;
+  --tooth-amber-soft: #fbe8c4;
+  --line: #e9dfc6;
   --competent-green: #4c7a5c;
+  --competent-green-soft: #e1ede4;
   --attention-clay: #c97b4a;
+  --attention-clay-soft: #f6e2d3;
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-paper-warm: var(--paper-warm);
   --color-ink: var(--ink);
   --color-sage-grey: var(--sage-grey);
   --color-tooth-amber: var(--tooth-amber);
+  --color-tooth-amber-deep: var(--tooth-amber-deep);
+  --color-tooth-amber-soft: var(--tooth-amber-soft);
   --color-line: var(--line);
   --color-competent-green: var(--competent-green);
+  --color-competent-green-soft: var(--competent-green-soft);
   --color-attention-clay: var(--attention-clay);
+  --color-attention-clay-soft: var(--attention-clay-soft);
 
   --font-display: var(--font-source-serif), serif;
   --font-sans: var(--font-inter), sans-serif;
@@ -27,6 +37,51 @@
 body {
   background: var(--paper);
   color: var(--ink);
+  background-image: radial-gradient(circle at 15% 0%, rgba(237, 182, 98, 0.1), transparent 45%),
+    radial-gradient(circle at 100% 20%, rgba(122, 123, 109, 0.06), transparent 40%);
+  background-attachment: fixed;
+}
+
+.btn-primary {
+  background: var(--tooth-amber);
+  color: var(--ink);
+  border: 1px solid var(--tooth-amber-deep);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.btn-primary:hover {
+  background: var(--tooth-amber-deep);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--sage-grey);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn-secondary:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.card-accent {
+  position: relative;
+}
+.card-accent::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--tooth-amber) 0%, var(--sage-grey) 100%);
+  border-radius: 2px 2px 0 0;
 }
 
 ::selection {
@@ -35,7 +90,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--tooth-amber);
+  outline: 2px solid var(--tooth-amber-deep);
   outline-offset: 2px;
 }
 

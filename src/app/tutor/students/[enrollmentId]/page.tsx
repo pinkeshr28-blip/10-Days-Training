@@ -64,7 +64,7 @@ export default async function TutorStudentDetailPage({
           );
 
           return (
-            <article key={template.dayNumber} className="border border-line rounded-sm p-6">
+            <article key={template.dayNumber} className="border border-line rounded-lg card-accent bg-paper p-6">
               <div className="flex items-baseline justify-between gap-4">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey">
@@ -115,7 +115,7 @@ export default async function TutorStudentDetailPage({
                     </label>
                     <button
                       type="submit"
-                      className="mt-2 border border-ink rounded-sm px-3 py-1.5 text-sm hover:bg-ink hover:text-paper transition-colors"
+                      className="mt-2 btn-primary rounded-sm px-3 py-1.5 text-sm"
                     >
                       {feedback ? "Update feedback" : "Save feedback"}
                     </button>
@@ -179,7 +179,7 @@ export default async function TutorStudentDetailPage({
           </label>
           <button
             type="submit"
-            className="border border-ink rounded-sm px-4 py-2 text-sm hover:bg-ink hover:text-paper transition-colors"
+            className="btn-primary rounded-sm px-4 py-2 text-sm"
           >
             {enrollment.overallFeedback ? "Update overall feedback" : "Submit overall feedback"}
           </button>

@@ -74,7 +74,7 @@ export default async function AdminCohortPage({
           const courseDay = cohort.courseDays.find((d) => d.dayNumber === dayNumber);
 
           return (
-            <section key={dayNumber} className="border border-line rounded-sm">
+            <section key={dayNumber} className="border border-line rounded-lg card-accent bg-paper">
               <div className="flex items-start gap-5 p-5">
                 <div className="font-display text-4xl text-tooth-amber w-14 shrink-0 text-right">
                   {String(dayNumber).padStart(2, "0")}
@@ -121,7 +121,7 @@ export default async function AdminCohortPage({
                     </label>
                     <button
                       type="submit"
-                      className="border border-ink rounded-sm px-3 py-1.5 text-sm font-sans hover:bg-ink hover:text-paper transition-colors"
+                      className="btn-primary rounded-sm px-3 py-1.5 text-sm font-sans"
                     >
                       Save date
                     </button>

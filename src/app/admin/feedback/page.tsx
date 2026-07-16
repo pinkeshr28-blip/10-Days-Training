@@ -50,8 +50,8 @@ export default async function AdminFeedbackPage() {
               <span
                 className={
                   feedback.releasedToStudent
-                    ? "font-mono text-xs uppercase text-competent-green shrink-0"
-                    : "font-mono text-xs uppercase text-attention-clay shrink-0"
+                    ? "font-mono text-xs uppercase text-competent-green bg-competent-green-soft rounded-full px-3 py-1 shrink-0"
+                    : "font-mono text-xs uppercase text-attention-clay bg-attention-clay-soft rounded-full px-3 py-1 shrink-0"
                 }
               >
                 {feedback.releasedToStudent ? "Released" : "Not released"}
@@ -84,7 +84,7 @@ export default async function AdminFeedbackPage() {
                 className={
                   feedback.releasedToStudent
                     ? "border border-line rounded-sm px-4 py-2 text-sm text-sage-grey hover:border-ink hover:text-ink transition-colors"
-                    : "border border-ink rounded-sm px-4 py-2 text-sm hover:bg-ink hover:text-paper transition-colors"
+                    : "btn-primary rounded-sm px-4 py-2 text-sm"
                 }
               >
                 {feedback.releasedToStudent ? "Withdraw release" : "Release feedback"}

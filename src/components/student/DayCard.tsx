@@ -38,7 +38,13 @@ export function DayCard({
   const isUpcoming = status === "future";
 
   return (
-    <article className="border border-line rounded-sm">
+    <article
+      className={`rounded-lg card-accent border ${
+        status === "today"
+          ? "border-tooth-amber/50 bg-paper-warm shadow-sm"
+          : "border-line bg-paper"
+      }`}
+    >
       <div className="flex items-start gap-6 p-6">
         <div className="w-16 shrink-0 text-right">
           <div
@@ -61,11 +67,16 @@ export function DayCard({
               </p>
               <h2 className="font-display text-2xl text-ink mt-0.5">{title}</h2>
             </div>
-            {date && (
-              <p className="font-mono text-sm text-sage-grey shrink-0">
-                {dateFormatter.format(date)}
-              </p>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {status === "today" && (
+                <span className="font-mono text-[10px] uppercase tracking-wider bg-tooth-amber text-ink rounded-full px-2 py-0.5">
+                  Today
+                </span>
+              )}
+              {date && (
+                <p className="font-mono text-sm text-sage-grey">{dateFormatter.format(date)}</p>
+              )}
+            </div>
           </div>
 
           <p className="text-sm text-sage-grey mt-2 max-w-2xl">{summary}</p>
@@ -141,7 +152,7 @@ export function DayCard({
                   <div className="sm:col-span-2">
                     <button
                       type="submit"
-                      className="border border-ink rounded-sm px-3 py-1.5 text-sm hover:bg-ink hover:text-paper transition-colors"
+                      className="btn-primary rounded-sm px-3 py-1.5 text-sm"
                     >
                       Submit reflection
                     </button>

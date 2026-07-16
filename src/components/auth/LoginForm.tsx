@@ -60,7 +60,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full border border-ink rounded-sm px-4 py-2 hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+          className="w-full btn-primary rounded-sm px-4 py-2"
         >
           {pending ? "Sending…" : "Send sign-in code"}
         </button>
@@ -93,7 +93,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full border border-ink rounded-sm px-4 py-2 hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+        className="w-full btn-primary rounded-sm px-4 py-2"
       >
         {pending ? "Verifying…" : "Verify & sign in"}
       </button>

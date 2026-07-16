@@ -184,7 +184,7 @@ export default async function AdminChecklistPage() {
             </label>
             <button
               type="submit"
-              className="border border-ink rounded-sm px-4 py-1.5 font-sans hover:bg-ink hover:text-paper transition-colors"
+              className="btn-primary rounded-sm px-4 py-1.5 font-sans"
             >
               Add section
             </button>

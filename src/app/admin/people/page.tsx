@@ -73,7 +73,7 @@ export default async function AdminPeoplePage() {
           </label>
           <button
             type="submit"
-            className="border border-ink rounded-sm px-4 py-1.5 font-sans hover:bg-ink hover:text-paper transition-colors"
+            className="btn-primary rounded-sm px-4 py-1.5 font-sans"
           >
             Send invite
           </button>
@@ -105,8 +105,8 @@ export default async function AdminPeoplePage() {
                   <span
                     className={
                       user.status === "ACTIVE"
-                        ? "text-competent-green font-mono text-xs uppercase"
-                        : "text-attention-clay font-mono text-xs uppercase"
+                        ? "text-competent-green bg-competent-green-soft font-mono text-xs uppercase rounded-full px-3 py-1"
+                        : "text-attention-clay bg-attention-clay-soft font-mono text-xs uppercase rounded-full px-3 py-1"
                     }
                   >
                     {user.status}
