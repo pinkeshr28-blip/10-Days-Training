@@ -3,6 +3,7 @@ import { MarkToggle } from "@/components/checklist/MarkToggle";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { submitChecklist } from "@/lib/actions/checklist";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { studentNavLinks } from "@/lib/studentNav";
 
 type SnapshotRow = {
@@ -134,12 +135,9 @@ export default async function StudentChecklistPage() {
             </label>
           </div>
 
-          <button
-            type="submit"
-            className="btn-primary rounded-sm px-4 py-2"
-          >
+          <SubmitButton pendingText="Submitting…" className="btn-primary rounded-sm px-4 py-2">
             {enrollment.checklistSubmission?.submittedAt ? "Update checklist" : "Submit checklist"}
-          </button>
+          </SubmitButton>
         </form>
       )}
     </AppShell>

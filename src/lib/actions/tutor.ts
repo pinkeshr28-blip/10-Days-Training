@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { sendEmail } from "@/lib/email/send";
-import { overallFeedbackSubmittedEmail } from "@/lib/email/templates";
+import { dayFeedbackFromTutorEmail, overallFeedbackSubmittedEmail } from "@/lib/email/templates";
 
 async function requireOwnedEnrollment(enrollmentId: string, tutorId: string) {
   const enrollment = await prisma.enrollment.findUnique({ where: { id: enrollmentId } });
@@ -22,13 +22,22 @@ export async function submitDayFeedback(formData: FormData) {
   const comment = String(formData.get("comment") ?? "").trim();
   if (!comment) return;
 
-  await requireOwnedEnrollment(enrollmentId, currentUser.id);
+  const enrollment = await requireOwnedEnrollment(enrollmentId, currentUser.id);
 
   await prisma.tutorDayFeedback.upsert({
     where: { enrollmentId_dayNumber: { enrollmentId, dayNumber } },
     update: { comment, submittedAt: new Date(), authorId: currentUser.id },
     create: { enrollmentId, dayNumber, comment, authorId: currentUser.id },
   });
+
+  const student = await prisma.user.findUnique({ where: { id: enrollment.studentId } });
+  if (student) {
+    await sendEmail({
+      to: student.email,
+      subject: `${currentUser.name} left feedback on Day ${dayNumber}`,
+      html: dayFeedbackFromTutorEmail({ dayNumber, tutorName: currentUser.name }),
+    });
+  }
 
   revalidatePath(`/tutor/students/${enrollmentId}`);
   revalidatePath("/tutor");

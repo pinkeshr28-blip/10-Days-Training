@@ -86,7 +86,7 @@ export async function verifyInviteOtp(
     await prisma.enrollment.upsert({
       where: { studentId_cohortId: { studentId: user.id, cohortId: invite.cohortId } },
       update: {},
-      create: { studentId: user.id, cohortId: invite.cohortId },
+      create: { studentId: user.id, cohortId: invite.cohortId, tutorId: invite.tutorId },
     });
   }
 
@@ -107,6 +107,7 @@ export async function sendInvite(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const role = String(formData.get("role") ?? "");
   const cohortId = String(formData.get("cohortId") ?? "").trim() || null;
+  const tutorId = String(formData.get("tutorId") ?? "").trim() || null;
 
   if (!name || !email || (role !== "TUTOR" && role !== "STUDENT" && role !== "ADMIN")) {
     throw new Error("Missing or invalid invite fields");
@@ -122,6 +123,7 @@ export async function sendInvite(formData: FormData) {
       role,
       token,
       cohortId: role === "STUDENT" ? cohortId : null,
+      tutorId: role === "STUDENT" ? tutorId : null,
       invitedById: session.userId,
       expiresAt,
     },

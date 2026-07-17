@@ -1,4 +1,5 @@
 import { submitReflection } from "@/lib/actions/student";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 type DayCardProps = {
   enrollmentId: string;
@@ -144,12 +145,12 @@ export function DayCard({
                     />
                   </label>
                   <div className="sm:col-span-2">
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Submitting…"
                       className="btn-primary rounded-sm px-3 py-1.5 text-sm"
                     >
                       Submit reflection
-                    </button>
+                    </SubmitButton>
                   </div>
                 </form>
               )}

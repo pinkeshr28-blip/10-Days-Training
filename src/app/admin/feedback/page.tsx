@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { toggleFeedbackRelease } from "@/lib/actions/admin";
 import { adminNavLinks } from "@/lib/adminNav";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export default async function AdminFeedbackPage() {
   const currentUser = await requireUser("ADMIN");
@@ -79,8 +80,8 @@ export default async function AdminFeedbackPage() {
 
             <form action={toggleFeedbackRelease} className="mt-5">
               <input type="hidden" name="enrollmentId" value={feedback.enrollmentId} />
-              <button
-                type="submit"
+              <SubmitButton
+                pendingText="Saving…"
                 className={
                   feedback.releasedToStudent
                     ? "border border-line rounded-sm px-4 py-2 text-sm text-sage-grey hover:border-ink hover:text-ink transition-colors"
@@ -88,7 +89,7 @@ export default async function AdminFeedbackPage() {
                 }
               >
                 {feedback.releasedToStudent ? "Withdraw release" : "Release feedback"}
-              </button>
+              </SubmitButton>
             </form>
           </article>
         ))}

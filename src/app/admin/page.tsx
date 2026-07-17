@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { createCohort } from "@/lib/actions/admin";
 import { adminNavLinks } from "@/lib/adminNav";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export default async function AdminOverviewPage() {
   const currentUser = await requireUser("ADMIN");
@@ -88,12 +89,9 @@ export default async function AdminOverviewPage() {
               className="border border-line rounded-sm px-2 py-1.5 bg-paper"
             />
           </label>
-          <button
-            type="submit"
-            className="btn-primary rounded-sm px-4 py-1.5 font-sans"
-          >
+          <SubmitButton pendingText="Creating…" className="btn-primary rounded-sm px-4 py-1.5 font-sans">
             Create cohort
-          </button>
+          </SubmitButton>
         </form>
       </div>
 

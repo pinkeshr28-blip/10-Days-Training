@@ -3,6 +3,7 @@ import { AppShell } from "@/components/AppShell";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { submitDayFeedback, submitOverallFeedback } from "@/lib/actions/tutor";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
@@ -116,12 +117,12 @@ export default async function TutorStudentDetailPage({
                         className="border border-line rounded-sm px-3 py-2 text-sm bg-paper resize-y"
                       />
                     </label>
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Saving…"
                       className="mt-2 btn-primary rounded-sm px-3 py-1.5 text-sm"
                     >
                       {feedback ? "Update feedback" : "Save feedback"}
-                    </button>
+                    </SubmitButton>
                   </form>
                 </>
               ) : (
@@ -180,12 +181,9 @@ export default async function TutorStudentDetailPage({
               className="border border-line rounded-sm px-3 py-2 text-sm bg-paper resize-y"
             />
           </label>
-          <button
-            type="submit"
-            className="btn-primary rounded-sm px-4 py-2 text-sm"
-          >
+          <SubmitButton pendingText="Submitting…" className="btn-primary rounded-sm px-4 py-2 text-sm">
             {enrollment.overallFeedback ? "Update overall feedback" : "Submit overall feedback"}
-          </button>
+          </SubmitButton>
           {enrollment.overallFeedback && (
             <span className="ml-3 font-mono text-xs uppercase text-sage-grey">
               {enrollment.overallFeedback.releasedToStudent

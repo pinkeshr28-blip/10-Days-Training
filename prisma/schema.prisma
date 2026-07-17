@@ -58,6 +58,7 @@ model Invite {
   invitedBy   User      @relation("InvitedBy", fields: [invitedById], references: [id])
   invitedById String
   cohortId    String? // for STUDENT invites: cohort to enroll into on acceptance
+  tutorId     String? // for STUDENT invites: tutor to assign on acceptance
   expiresAt   DateTime
   acceptedAt  DateTime?
   createdAt   DateTime  @default(now())

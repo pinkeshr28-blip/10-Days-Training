@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { updateCourseDay, updateDayAssignment } from "@/lib/actions/admin";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 function toDateInputValue(date: Date) {
   return date.toISOString().slice(0, 10);
@@ -119,12 +121,12 @@ export default async function AdminCohortPage({
                         className="border border-line rounded-sm px-2 py-1 bg-paper w-full"
                       />
                     </label>
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Saving…"
                       className="btn-primary rounded-sm px-3 py-1.5 text-sm font-sans"
                     >
                       Save date
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </div>
@@ -148,9 +150,12 @@ export default async function AdminCohortPage({
                           <input type="hidden" name="enrollmentId" value={enrollment.id} />
                           <input type="hidden" name="cohortId" value={cohort.id} />
                           <input type="hidden" name="dayNumber" value={dayNumber} />
-                          <span className="font-sans text-ink min-w-32">
+                          <Link
+                            href={`/admin/students/${enrollment.id}`}
+                            className="font-sans text-ink min-w-32 hover:text-tooth-amber-deep hover:underline"
+                          >
                             {enrollment.student.name}
-                          </span>
+                          </Link>
                           <label className="flex flex-col gap-1">
                             <span className="text-sage-grey text-xs uppercase tracking-wide">
                               Surgery number
@@ -175,12 +180,12 @@ export default async function AdminCohortPage({
                               className="border border-line rounded-sm px-2 py-1 bg-paper w-44"
                             />
                           </label>
-                          <button
-                            type="submit"
+                          <SubmitButton
+                            pendingText="Saving…"
                             className="border border-line rounded-sm px-3 py-1.5 text-sm font-sans text-sage-grey hover:border-ink hover:text-ink transition-colors"
                           >
                             Save pairing
-                          </button>
+                          </SubmitButton>
                         </form>
                       );
                     })}

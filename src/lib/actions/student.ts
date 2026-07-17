@@ -18,7 +18,10 @@ export async function submitReflection(formData: FormData) {
 
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
-    include: { tutor: true },
+    include: {
+      tutor: true,
+      cohort: { include: { courseTemplate: { include: { dayTemplates: true } } } },
+    },
   });
   if (!enrollment || enrollment.studentId !== currentUser.id) {
     throw new Error("Not authorized");
@@ -29,6 +32,14 @@ export async function submitReflection(formData: FormData) {
     update: { learned, wantToImprove, submittedAt: new Date() },
     create: { enrollmentId, dayNumber, learned, wantToImprove },
   });
+
+  const totalDays = enrollment.cohort.courseTemplate.dayTemplates.length;
+  const submittedCount = await prisma.dailyReflection.count({ where: { enrollmentId } });
+  const nextStatus =
+    submittedCount >= totalDays ? "COMPLETED" : enrollment.status === "ENROLLED" ? "IN_PROGRESS" : null;
+  if (nextStatus && nextStatus !== enrollment.status) {
+    await prisma.enrollment.update({ where: { id: enrollmentId }, data: { status: nextStatus } });
+  }
 
   if (enrollment.tutor) {
     await sendEmail({

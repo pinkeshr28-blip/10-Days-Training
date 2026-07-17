@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { sendInvite } from "@/lib/actions/auth";
 import { toggleUserStatus, assignTutor } from "@/lib/actions/admin";
 import { adminNavLinks } from "@/lib/adminNav";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export default async function AdminPeoplePage() {
   const currentUser = await requireUser("ADMIN");
@@ -71,12 +73,22 @@ export default async function AdminPeoplePage() {
               ))}
             </select>
           </label>
-          <button
-            type="submit"
-            className="btn-primary rounded-sm px-4 py-1.5 font-sans"
-          >
+          <label className="flex flex-col gap-1">
+            <span className="text-sage-grey text-xs uppercase tracking-wide">
+              Tutor (students only)
+            </span>
+            <select name="tutorId" className="border border-line rounded-sm px-2 py-1.5 bg-paper">
+              <option value="">—</option>
+              {tutors.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <SubmitButton pendingText="Sending…" className="btn-primary rounded-sm px-4 py-1.5 font-sans">
             Send invite
-          </button>
+          </SubmitButton>
         </form>
       </div>
 
@@ -116,12 +128,12 @@ export default async function AdminPeoplePage() {
                   {user.id !== currentUser.id && (
                     <form action={toggleUserStatus}>
                       <input type="hidden" name="userId" value={user.id} />
-                      <button
-                        type="submit"
+                      <SubmitButton
+                        pendingText="Saving…"
                         className="border border-line rounded-sm px-3 py-1 text-xs font-mono text-sage-grey hover:border-ink hover:text-ink transition-colors"
                       >
                         {user.status === "ACTIVE" ? "Deactivate" : "Activate"}
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                 </td>
@@ -149,7 +161,14 @@ export default async function AdminPeoplePage() {
           <tbody>
             {enrollments.map((enrollment) => (
               <tr key={enrollment.id} className="border-t border-line">
-                <td className="px-6 py-3">{enrollment.student.name}</td>
+                <td className="px-6 py-3">
+                  <Link
+                    href={`/admin/students/${enrollment.id}`}
+                    className="hover:text-tooth-amber-deep hover:underline"
+                  >
+                    {enrollment.student.name}
+                  </Link>
+                </td>
                 <td className="px-6 py-3 font-mono text-sage-grey">{enrollment.cohort.name}</td>
                 <td className="px-6 py-3">
                   <form action={assignTutor} className="flex items-center gap-2">
@@ -166,12 +185,12 @@ export default async function AdminPeoplePage() {
                         </option>
                       ))}
                     </select>
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Saving…"
                       className="border border-line rounded-sm px-2 py-1 text-xs font-mono text-sage-grey hover:border-ink hover:text-ink transition-colors"
                     >
                       Save
-                    </button>
+                    </SubmitButton>
                   </form>
                 </td>
               </tr>

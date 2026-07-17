@@ -46,6 +46,19 @@ export function dayFeedbackReadyEmail({
   );
 }
 
+export function dayFeedbackFromTutorEmail({
+  dayNumber,
+  tutorName,
+}: {
+  dayNumber: number;
+  tutorName: string;
+}) {
+  return wrap(
+    `${tutorName} left feedback on Day ${dayNumber}`,
+    `<p style="font-size:14px;">Your tutor left feedback on your Day ${dayNumber} reflection. Sign in to view it.</p>`
+  );
+}
+
 export function overallFeedbackSubmittedEmail({
   studentName,
   tutorName,

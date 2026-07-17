@@ -11,6 +11,7 @@ import {
   deleteRow,
   moveRow,
 } from "@/lib/actions/checklist";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export default async function AdminChecklistPage() {
   const currentUser = await requireUser("ADMIN");
@@ -48,12 +49,12 @@ export default async function AdminChecklistPage() {
                     defaultValue={section.title}
                     className="font-display text-lg text-ink border border-transparent hover:border-line focus:border-line rounded-sm px-2 py-1 flex-1 bg-transparent"
                   />
-                  <button
-                    type="submit"
+                  <SubmitButton
+                    pendingText="Saving…"
                     className="font-mono text-xs text-sage-grey border border-line rounded-sm px-2 py-1 hover:border-ink hover:text-ink transition-colors"
                   >
                     Save name
-                  </button>
+                  </SubmitButton>
                 </form>
                 <div className="flex items-center gap-1 shrink-0">
                   <form action={moveSection}>
@@ -80,12 +81,12 @@ export default async function AdminChecklistPage() {
                   </form>
                   <form action={deleteSection}>
                     <input type="hidden" name="sectionId" value={section.id} />
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Deleting…"
                       className="font-mono text-xs border border-line rounded-sm px-2 py-1 text-attention-clay hover:border-attention-clay transition-colors"
                     >
                       Delete section
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </div>
@@ -126,12 +127,12 @@ export default async function AdminChecklistPage() {
                       </form>
                       <form action={deleteRow}>
                         <input type="hidden" name="rowId" value={row.id} />
-                        <button
-                          type="submit"
+                        <SubmitButton
+                          pendingText="Deleting…"
                           className="font-mono text-xs border border-line rounded-sm px-2 py-1 text-attention-clay hover:border-attention-clay transition-colors"
                         >
                           Delete
-                        </button>
+                        </SubmitButton>
                       </form>
                     </div>
                   </div>
@@ -157,12 +158,12 @@ export default async function AdminChecklistPage() {
                   <input type="checkbox" name="allowsCustomLabel" />
                   Allow free-text label (&quot;Other&quot;)
                 </label>
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Adding…"
                   className="border border-line rounded-sm px-3 py-1.5 font-sans text-sage-grey hover:border-ink hover:text-ink transition-colors"
                 >
                   Add row
-                </button>
+                </SubmitButton>
               </form>
             </section>
           ))}
@@ -182,12 +183,9 @@ export default async function AdminChecklistPage() {
                 className="border border-line rounded-sm px-2 py-1.5 bg-paper"
               />
             </label>
-            <button
-              type="submit"
-              className="btn-primary rounded-sm px-4 py-1.5 font-sans"
-            >
+            <SubmitButton pendingText="Adding…" className="btn-primary rounded-sm px-4 py-1.5 font-sans">
               Add section
-            </button>
+            </SubmitButton>
           </form>
         </div>
       )}
