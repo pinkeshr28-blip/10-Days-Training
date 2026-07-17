@@ -15,7 +15,7 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-full flex flex-col">
-      <header className="border-b-2 border-tooth-amber bg-paper-warm/70 backdrop-blur-sm">
+      <header className="border-b-2 border-tooth-amber header-band">
         <div className="mx-auto max-w-5xl px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
           <div className="flex items-center gap-3">
             <Wordmark />

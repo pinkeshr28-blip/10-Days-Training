@@ -62,7 +62,7 @@ export default async function StudentDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="border border-line bg-paper-warm rounded-lg card-accent p-6">
+        <section className="border border-line bg-paper rounded-lg card-accent p-6">
           <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey mb-1">
             Your progress
           </p>
@@ -89,7 +89,7 @@ export default async function StudentDashboardPage() {
           </div>
         </section>
 
-        <section className="border border-line bg-paper-warm rounded-lg card-accent p-6">
+        <section className="border border-line bg-paper rounded-lg card-accent p-6">
           <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey mb-1">
             Up next
           </p>

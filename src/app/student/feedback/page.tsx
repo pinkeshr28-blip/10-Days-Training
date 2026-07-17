@@ -23,7 +23,7 @@ export default async function StudentFeedbackPage() {
         </p>
       </div>
 
-      <section className="border border-line bg-paper-warm rounded-lg card-accent p-6">
+      <section className="border border-line bg-paper rounded-lg card-accent p-6">
         {enrollment?.overallFeedback?.releasedToStudent ? (
           <div className="space-y-3 text-sm">
             <p>

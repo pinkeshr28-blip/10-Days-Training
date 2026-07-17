@@ -4,7 +4,7 @@ import { Wordmark } from "@/components/Wordmark";
 export default function Home() {
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-8 px-6 text-center">
-      <div className="border border-tooth-amber/40 bg-paper-warm rounded-lg px-10 py-12 max-w-lg card-accent shadow-sm">
+      <div className="border border-line bg-paper rounded-lg px-10 py-12 max-w-lg card-accent shadow-sm">
         <Wordmark height={44} className="mx-auto" />
         <h1 className="font-display text-3xl text-ink mt-6">
           10-Day Intensive Dental Nurse Training Program

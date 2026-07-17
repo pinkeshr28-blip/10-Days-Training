@@ -21,7 +21,7 @@ export default async function AcceptInvitePage({
         <div className="text-center mb-8">
           <Wordmark height={32} />
         </div>
-        <div className="border border-tooth-amber/40 bg-paper-warm rounded-lg p-6 card-accent shadow-sm">
+        <div className="border border-line bg-paper rounded-lg p-6 card-accent shadow-sm">
           {isValid ? (
             <>
               <h1 className="font-display text-xl text-ink mb-1">

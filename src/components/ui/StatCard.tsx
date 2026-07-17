@@ -8,7 +8,7 @@ export function StatCard({
   tone?: "default" | "attention";
 }) {
   return (
-    <div className="border border-line bg-paper-warm rounded-lg p-4 border-t-[3px] border-t-tooth-amber">
+    <div className="border border-line bg-paper rounded-lg p-4 border-t-[3px] border-t-sage-grey">
       <div
         className={`font-display text-3xl leading-none ${
           tone === "attention" ? "text-attention-clay" : "text-ink"

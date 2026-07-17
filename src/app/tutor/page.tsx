@@ -47,7 +47,7 @@ export default async function TutorDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="border border-line bg-paper-warm rounded-lg card-accent p-6">
+        <section className="border border-line bg-paper rounded-lg card-accent p-6">
           <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey mb-1">
             Cohort breakdown
           </p>
@@ -79,7 +79,7 @@ export default async function TutorDashboardPage() {
           </div>
         </section>
 
-        <section className="border border-line bg-paper-warm rounded-lg card-accent p-6">
+        <section className="border border-line bg-paper rounded-lg card-accent p-6">
           <p className="font-mono text-[11px] uppercase tracking-wider text-sage-grey mb-1">
             Needs attention
           </p>

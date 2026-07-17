@@ -38,13 +38,7 @@ export function DayCard({
   const isUpcoming = status === "future";
 
   return (
-    <article
-      className={`rounded-lg card-accent border ${
-        status === "today"
-          ? "border-tooth-amber/50 bg-paper-warm shadow-sm"
-          : "border-line bg-paper"
-      }`}
-    >
+    <article className="rounded-lg card-accent border border-line bg-paper">
       <div className="flex items-start gap-6 p-6">
         <div className="w-16 shrink-0 text-right">
           <div
